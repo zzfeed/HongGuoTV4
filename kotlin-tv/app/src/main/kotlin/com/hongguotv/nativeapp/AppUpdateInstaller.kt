@@ -34,6 +34,14 @@ internal object AppUpdateInstaller {
         val candidate = pm.getPackageArchiveInfo(apk.path, flags) ?: throw IOException("安装包无法识别")
         val installed = pm.getPackageInfo(context.packageName, flags)
         val version = if (Build.VERSION.SDK_INT >= 28) candidate.longVersionCode else candidate.versionCode.toLong()
+        // ApplicationInfo#minSdkVersion 是 API 24 才引入的字段：低版本读不到，
+        // 这里按“与目标一致”处理，使该项校验在 24 以下自动跳过，行为与本条判断不成立时相同。
+        val candidateMinSdk =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                candidate.applicationInfo?.minSdkVersion
+            } else {
+                update.minSdk
+            }
         fun signers(info: android.content.pm.PackageInfo) =
             ((if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else null) ?: info.signatures)
                 ?.map { it.toCharsString() }?.toSet().orEmpty()
@@ -41,7 +49,7 @@ internal object AppUpdateInstaller {
             version != update.versionCode ||
             candidate.versionName != update.versionName ||
             version <= BuildConfig.VERSION_CODE ||
-            candidate.applicationInfo?.minSdkVersion != update.minSdk ||
+            candidateMinSdk != update.minSdk ||
             signers(installed).isEmpty() ||
             signers(installed) != signers(candidate)
         ) {
@@ -53,11 +61,15 @@ internal object AppUpdateInstaller {
      * @return true 表示已经拉起系统安装器；false 表示先跳到了「允许安装未知应用」页面。
      */
     fun install(activity: Activity, apk: File, update: AppUpdate): Boolean {
-        if (!activity.packageManager.canRequestPackageInstalls()) {
-            activity.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
-            )
-            return false
+        // canRequestPackageInstalls() 与 ACTION_MANAGE_UNKNOWN_APP_SOURCES 均为 API 26 才有的成员；
+        // 26 以下“未知来源”由系统总开关决定，没有按应用授权的概念，直接进入安装流程。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (!activity.packageManager.canRequestPackageInstalls()) {
+                activity.startActivity(
+                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
+                )
+                return false
+            }
         }
         val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.updates", apk)
         // Android 14–16 对安装器 Intent 的路由更严格：明确 ACTION_VIEW + 只读 URI + ClipData。
