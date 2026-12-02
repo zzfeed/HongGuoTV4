@@ -2563,6 +2563,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 局域网 IPv4：只接受 Wi-Fi / 网线，移动数据下的地址手机根本连不到。 */
     private fun castLocalAddress(): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
         val manager = getApplication<Application>().getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             ?: return null
         val network = manager.activeNetwork ?: return null
