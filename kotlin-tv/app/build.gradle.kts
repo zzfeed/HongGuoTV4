@@ -19,7 +19,9 @@ android {
     defaultConfig {
         applicationId = System.getenv("HONGGUOTV_APPLICATION_ID") ?: "com.x.hongguotv"
         manifestPlaceholders["appLabel"] = System.getenv("HONGGUOTV_APP_LABEL") ?: "红果TV"
-        minSdk = 21
+        // minSdk 23：核心依赖 media3 1.11.1 与 quickjs-kt-android 1.0.18 都要求 23，
+        // 保持 21 只能靠 tools:overrideLibrary 强行放行，运行期有崩溃风险。
+        minSdk = 23
         // targetSdk 34：兼容 Play 2024 起的最低要求。本项目没有 Service/通知，
         // 主要适配点是 Scoped Storage（备份目录已迁到应用专属存储）与导出组件声明。
         targetSdk = 34
