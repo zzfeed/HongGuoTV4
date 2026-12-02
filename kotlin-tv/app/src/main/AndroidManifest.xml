@@ -1,8 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
-    <!-- Media3 1.9.0 起整套子库的 minSdk 都抬到 23，本工程保持 minSdk 21，
-         因此必须把 classpath 上用到的每一个 media3 子库都列进覆盖清单，
-         漏掉任何一个都会让 processDebugMainManifest 报 minSdkVersion 冲突。 -->
-    <uses-sdk tools:overrideLibrary="androidx.media3.common,androidx.media3.container,androidx.media3.database,androidx.media3.datasource,androidx.media3.decoder,androidx.media3.exoplayer,androidx.media3.exoplayer.hls,androidx.media3.extractor,androidx.media3.ui" />
+    <!-- Media3 1.9.0 起整套子库 minSdk 抬到 23，quickjs-kt-android 1.0.18 也要求 23，
+         本工程保持 minSdk 21，因此必须把 classpath 上每一个 minSdk 高于 21 的库
+         都列进覆盖清单，漏掉任何一个都会让 processDebugMainManifest 报冲突。
+         （若把 app 的 minSdk 抬到 23，本行连同这段说明都可以删掉。） -->
+    <uses-sdk tools:overrideLibrary="androidx.media3.common,androidx.media3.container,androidx.media3.database,androidx.media3.datasource,androidx.media3.decoder,androidx.media3.exoplayer,androidx.media3.exoplayer.hls,androidx.media3.extractor,androidx.media3.ui,com.dokar.quickjs" />
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
