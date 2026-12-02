@@ -662,6 +662,7 @@ fun HongguoApp(vm: AppViewModel) {
     )
 }
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 private fun PlayerRoute(
     route: Route.Player,
