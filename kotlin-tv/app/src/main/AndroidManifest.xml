@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
-    <!-- 兼容 Media3 1.11.1 minSdk 23 要求，保留项目 minSdk 21 支持 -->
-    <uses-sdk tools:overrideLibrary="androidx.media3.exoplayer.hls,androidx.media3.exoplayer,androidx.media3.common" />
+    <!-- Media3 1.9.0 起整套子库的 minSdk 都抬到 23，本工程保持 minSdk 21，
+         因此必须把 classpath 上用到的每一个 media3 子库都列进覆盖清单，
+         漏掉任何一个都会让 processDebugMainManifest 报 minSdkVersion 冲突。 -->
+    <uses-sdk tools:overrideLibrary="androidx.media3.common,androidx.media3.container,androidx.media3.database,androidx.media3.datasource,androidx.media3.decoder,androidx.media3.exoplayer,androidx.media3.exoplayer.hls,androidx.media3.extractor,androidx.media3.ui" />
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
