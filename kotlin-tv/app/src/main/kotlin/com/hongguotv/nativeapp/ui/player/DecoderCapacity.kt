@@ -1,9 +1,10 @@
-// SPDX-License-Identifier: GPL-3.0-only
+﻿// SPDX-License-Identifier: GPL-3.0-only
 package com.hongguotv.nativeapp.ui.player
 
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
+import android.os.Build
 
 /**
  * 设备视频解码能力探测。
@@ -61,7 +62,9 @@ internal object DecoderCapacity {
         val info = list.codecInfos.firstOrNull { it.name == codecName } ?: return 1
         if (info.isEncoder) return 1
         val caps: MediaCodecInfo.CodecCapabilities = info.getCapabilitiesForType(mime)
+        // maxSupportedInstances 是 API 23 才有的字段，21/22 读不到并发声明，按 0 处理。
+        val instances = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) caps.maxSupportedInstances else 0
         // 不少厂商这里固定回 0（未声明），按 1 处理，宁可不并发也别把主画面挤掉。
-        return caps.maxSupportedInstances.coerceAtLeast(1)
+        return instances.coerceAtLeast(1)
     }
 }
